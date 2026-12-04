@@ -1,0 +1,872 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DSA Chapter 2 Explained Like You Are 12: Searching and Sorting</title>
+<style>
+  :root {
+    --bg: #0f1420;
+    --panel: #171f2e;
+    --panel2: #1e2739;
+    --text: #e8edf7;
+    --muted: #9aa8c2;
+    --accent: #4fd1c5;
+    --accent2: #f6ad55;
+    --accent3: #b794f4;
+    --good: #68d391;
+    --bad: #fc8181;
+    --code: #0b1020;
+    --border: #2b3750;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    line-height: 1.7;
+    font-size: 17px;
+  }
+  header.hero {
+    padding: 56px 24px 40px;
+    text-align: center;
+    background: linear-gradient(135deg, #1a2740 0%, #0f1420 60%);
+    border-bottom: 1px solid var(--border);
+  }
+  header.hero h1 { margin: 0 0 10px; font-size: 2.4rem; color: var(--accent); }
+  header.hero p { margin: 6px auto; max-width: 720px; color: var(--muted); }
+  nav.toc {
+    position: sticky; top: 0; z-index: 10;
+    background: rgba(15, 20, 32, 0.95);
+    border-bottom: 1px solid var(--border);
+    padding: 10px 16px;
+    display: flex; flex-wrap: wrap; gap: 8px; justify-content: center;
+  }
+  nav.toc a {
+    color: var(--text); text-decoration: none; font-size: 0.85rem;
+    padding: 6px 12px; border: 1px solid var(--border); border-radius: 999px;
+    background: var(--panel);
+  }
+  nav.toc a:hover { border-color: var(--accent); color: var(--accent); }
+  main { max-width: 980px; margin: 0 auto; padding: 24px 20px 80px; }
+  section.chapter {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 28px 28px 20px;
+    margin: 28px 0;
+  }
+  section.chapter h2 {
+    margin-top: 0; color: var(--accent); font-size: 1.7rem;
+    border-bottom: 1px solid var(--border); padding-bottom: 10px;
+  }
+  section.chapter h3 { color: var(--accent2); font-size: 1.25rem; margin-top: 28px; }
+  section.chapter h4 { color: var(--accent3); margin-bottom: 6px; }
+  p { margin: 10px 0; }
+  .eli12 {
+    background: #1d2b1f; border-left: 5px solid var(--good);
+    padding: 14px 18px; border-radius: 10px; margin: 16px 0;
+  }
+  .eli12 strong { color: var(--good); }
+  .analogy {
+    background: #2a2236; border-left: 5px solid var(--accent3);
+    padding: 14px 18px; border-radius: 10px; margin: 16px 0;
+  }
+  .analogy strong { color: var(--accent3); }
+  .warn {
+    background: #33221f; border-left: 5px solid var(--bad);
+    padding: 14px 18px; border-radius: 10px; margin: 16px 0;
+  }
+  .warn strong { color: var(--bad); }
+  .key {
+    background: var(--panel2); border: 1px dashed var(--accent);
+    padding: 12px 16px; border-radius: 10px; margin: 16px 0;
+  }
+  pre {
+    background: var(--code);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px;
+    overflow-x: auto;
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 0.92rem;
+    line-height: 1.55;
+    color: #d6e2ff;
+  }
+  code {
+    font-family: Consolas, "Courier New", monospace;
+    background: var(--code);
+    padding: 2px 6px; border-radius: 6px; color: var(--accent);
+    font-size: 0.93rem;
+  }
+  pre code { background: none; padding: 0; color: inherit; }
+  .c-com { color: #7f8fa9; }
+  .c-kw { color: #f687b3; }
+  .c-num { color: #f6ad55; }
+  table {
+    width: 100%; border-collapse: collapse; margin: 14px 0;
+    font-size: 0.95rem; background: var(--panel2); border-radius: 10px; overflow: hidden;
+  }
+  th, td { padding: 10px 12px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; }
+  th { background: #243049; color: var(--accent); }
+  tr:last-child td { border-bottom: none; }
+  .table-wrap { overflow-x: auto; }
+  .arr {
+    display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0; align-items: flex-end;
+  }
+  .cell {
+    min-width: 58px; text-align: center;
+    background: #243049; border: 2px solid var(--border);
+    border-radius: 8px; padding: 8px 6px;
+  }
+  .cell .val { font-size: 1.25rem; font-weight: 700; }
+  .cell .idx { font-size: 0.72rem; color: var(--muted); margin-top: 2px; }
+  .cell.cmp { border-color: var(--accent2); background: #3a2e1a; }
+  .cell.hit { border-color: var(--good); background: #1b3a29; }
+  .cell.sorted { border-color: var(--accent3); background: #2c2442; }
+  .cell.mid { border-color: var(--accent); background: #173a3a; }
+  .cell.out { opacity: 0.45; }
+  .legend { font-size: 0.9rem; color: var(--muted); }
+  .legend span { display: inline-block; margin-right: 14px; }
+  .sw { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 5px; vertical-align: middle; }
+  .step-label { font-weight: 600; color: var(--accent2); margin-top: 12px; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .card {
+    background: var(--panel2); border: 1px solid var(--border);
+    border-radius: 12px; padding: 16px;
+  }
+  .card h4 { margin-top: 0; }
+  .pill {
+    display: inline-block; padding: 2px 10px; border-radius: 999px;
+    font-size: 0.8rem; background: #243049; border: 1px solid var(--border); color: var(--muted);
+  }
+  details {
+    background: var(--panel2); border: 1px solid var(--border);
+    border-radius: 10px; padding: 10px 14px; margin: 10px 0;
+  }
+  summary { cursor: pointer; color: var(--accent2); font-weight: 600; }
+  ol li, ul li { margin: 6px 0; }
+  .big-o { font-family: Consolas, monospace; color: var(--accent2); }
+  footer { text-align: center; color: var(--muted); font-size: 0.9rem; padding: 30px 20px 50px; }
+  @media (max-width: 700px) {
+    .grid2 { grid-template-columns: 1fr; }
+    header.hero h1 { font-size: 1.8rem; }
+    section.chapter { padding: 20px 16px; }
+    body { font-size: 16px; }
+  }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <h1>Chapter 2: Searching and Sorting</h1>
+  <p>Explained so that a 12-year-old can follow every step. Every example, trace, and code line from the chapter is here.</p>
+  <p class="pill">Data Structures and Algorithms | American College of Technology</p>
+</header>
+
+<nav class="toc">
+  <a href="#intro">Big Picture</a>
+  <a href="#analysis">Counting Steps</a>
+  <a href="#search">What is Searching</a>
+  <a href="#linear">Linear Search</a>
+  <a href="#binary">Binary Search</a>
+  <a href="#sorting">What is Sorting</a>
+  <a href="#bubble">Bubble Sort</a>
+  <a href="#selection">Selection Sort</a>
+  <a href="#insertion">Insertion Sort</a>
+  <a href="#compare">Comparison Matrix</a>
+  <a href="#lab">Lab and Practice</a>
+  <a href="#summary">Summary</a>
+</nav>
+
+<main>
+
+<!-- ============ INTRO ============ -->
+<section class="chapter" id="intro">
+  <h2>The Big Picture</h2>
+  <p>A computer program is like a giant toy box. A program needs two things to solve a problem:</p>
+  <ol>
+    <li>A way to <strong>organize the data</strong>. This is called a <strong>data structure</strong>. (Think of the boxes, shelves, and bins where you keep your toys.)</li>
+    <li>A list of <strong>steps to solve the problem</strong>. This is called an <strong>algorithm</strong>. (Think of the instructions for finding a specific toy.)</li>
+  </ol>
+  <div class="key"><strong>Formula to remember:</strong> Program = Data Structures + Algorithms</div>
+
+  <div class="eli12">
+    <strong>ELI12 Idea:</strong> Chapter 2 is about two jobs that computers do over and over again:
+    <ul>
+      <li><strong>Searching</strong>: finding one specific thing in a pile of things.</li>
+      <li><strong>Sorting</strong>: putting a pile of things into a nice order.</li>
+    </ul>
+    The chapter also reminds us that <strong>binary search needs the pile to be sorted first</strong>. So the two jobs work as a team.
+  </div>
+
+  <div class="analogy">
+    <strong>Why do both jobs matter?</strong> Imagine a school with 1,000 students. If the names are in a messy pile, finding "Abebe" takes forever. If the names are in alphabetical order, you can find him much faster. Software does this all the time: finding a student ID, locating a bank transaction, or searching a product code.
+  </div>
+</section>
+
+<!-- ============ ANALYSIS BASICS ============ -->
+<section class="chapter" id="analysis">
+  <h2>Background: How Do We Measure How Fast an Algorithm Is?</h2>
+  <p>Clock time is unreliable. A fast computer finishes quicker than a slow one, even with the same algorithm. So instead of seconds, we count <strong>operations</strong> (assignments, comparisons, arithmetic, swaps). We then ask: <em>as the input size n grows, how fast does the count grow?</em></p>
+
+  <div class="eli12">
+    <strong>ELI12 Idea:</strong> Imagine you are checking the names in a class list. If the class has 10 students, you check 10 names. If it has 100 students, you check 100 names. The number of checks grows along with the size of the class. That growth pattern is what we care about. We call the input size <strong>n</strong>.
+  </div>
+
+  <h3>The Big-O Shorthand</h3>
+  <p>We write the growth pattern with <span class="big-o">O(...)</span>, read as "Big-O". It describes the <strong>worst-case</strong> growth. We keep only the most important part and drop constants.</p>
+  <table>
+    <tr><th>Notation</th><th>Name</th><th>Simple Meaning</th></tr>
+    <tr><td class="big-o">O(1)</td><td>Constant</td><td>Same amount of work no matter how big n is (like opening a book to page 1).</td></tr>
+    <tr><td class="big-o">O(log n)</td><td>Logarithmic</td><td>Work grows very slowly. Each step cuts the problem in half.</td></tr>
+    <tr><td class="big-o">O(n)</td><td>Linear</td><td>Work grows in direct proportion to n (checking every name once).</td></tr>
+    <tr><td class="big-o">O(n log n)</td><td>Linearithmic</td><td>A bit more than linear (efficient sorting methods).</td></tr>
+    <tr><td class="big-o">O(n&sup2;)</td><td>Quadratic</td><td>Work grows with n times n (comparing every person with every other person).</td></tr>
+    <tr><td class="big-o">O(n&sup3;)</td><td>Cubic</td><td>Work grows with n times n times n. Gets very slow fast.</td></tr>
+  </table>
+
+  <h3>Best, Average, and Worst Case</h3>
+  <div class="grid2">
+    <div class="card"><h4>Best case</h4><p>The luckiest input. Example: the thing you want is the very first item.</p></div>
+    <div class="card"><h4>Average case</h4><p>A typical input, roughly halfway through the work.</p></div>
+    <div class="card"><h4>Worst case</h4><p>The unluckiest input. Example: the thing is at the very end, or missing entirely. This is what we usually care about most.</p></div>
+    <div class="card"><h4>Space complexity</h4><p>How much extra memory the algorithm needs. O(1) means only a few extra variables, no matter how big the input.</p></div>
+  </div>
+</section>
+
+<!-- ============ WHAT IS SEARCHING ============ -->
+<section class="chapter" id="search">
+  <h2>1. What is Searching?</h2>
+  <p><strong>Searching</strong> means locating a required item in a collection, or determining that it is absent.</p>
+  <p>Examples from the chapter: find a student ID, locate a transaction, or search a product code.</p>
+
+  <div class="analogy">
+    <strong>Analogy:</strong> You are looking for your favorite trading card inside a box of 200 cards. You could dig through the box one card at a time (a simple way), or if the cards were sorted by name, you could jump to the right spot (a smarter way). Both are searching, but they are not equally fast.
+  </div>
+
+  <p>The chapter covers <strong>two</strong> searching algorithms:</p>
+  <table>
+    <tr><th>Algorithm</th><th>Idea</th><th>Data must be</th><th>Worst-case time</th></tr>
+    <tr><td>Linear (Sequential) Search</td><td>Check elements one by one from the beginning.</td><td>Unsorted or sorted</td><td class="big-o">O(n)</td></tr>
+    <tr><td>Binary Search</td><td>Repeatedly halve the search range using the middle element.</td><td>Sorted (required!)</td><td class="big-o">O(log n)</td></tr>
+  </table>
+</section>
+
+<!-- ============ LINEAR SEARCH ============ -->
+<section class="chapter" id="linear">
+  <h2>2. Linear Search (Sequential Search)</h2>
+
+  <div class="eli12">
+    <strong>ELI12 Idea:</strong> Imagine you lost your library card somewhere in a row of lockers. You open locker 1, no. Locker 2, no. Locker 3, yes! You just checked them in order from the left. That is linear search. It works even if the lockers are in a random mess, because you check every one.
+  </div>
+
+  <h3>The Core Idea</h3>
+  <p>Scan from left to right until the target is found or the list ends. It <strong>works on unsorted lists</strong>.</p>
+
+  <h3>Worked Example from the Chapter</h3>
+  <p>The list holds pairs of [value, index]. Target = <strong>9</strong>.</p>
+  <div class="arr">
+    <div class="cell"><div class="val">14</div><div class="idx">0</div></div>
+    <div class="cell"><div class="val">7</div><div class="idx">1</div></div>
+    <div class="cell"><div class="val">21</div><div class="idx">2</div></div>
+    <div class="cell"><div class="val">9</div><div class="idx">3</div></div>
+    <div class="cell"><div class="val">30</div><div class="idx">4</div></div>
+    <div class="cell"><div class="val">5</div><div class="idx">5</div></div>
+  </div>
+
+  <h3>Step-by-Step Trace (Target = 9)</h3>
+  <div class="table-wrap">
+  <table>
+    <tr><th>Step</th><th>Index being checked</th><th>Value there</th><th>Comparison</th><th>Result</th></tr>
+    <tr><td>1</td><td>0</td><td>14</td><td>14 vs 9</td><td>Not equal, move on</td></tr>
+    <tr><td>2</td><td>1</td><td>7</td><td>7 vs 9</td><td>Not equal, move on</td></tr>
+    <tr><td>3</td><td>2</td><td>21</td><td>21 vs 9</td><td>Not equal, move on</td></tr>
+    <tr><td>4</td><td>3</td><td>9</td><td>9 vs 9</td><td><strong>Match! Found at index 3</strong></td></tr>
+  </table>
+  </div>
+  <p>Result: 4 comparisons were made, and the answer is index 3.</p>
+
+  <h3>The C++ Code, Line by Line</h3>
+<pre><span class="c-com">// Returns the index of key in array a[], or -1 if key is not there.</span>
+<span class="c-com">// a = the array, n = how many items it holds, key = what we are looking for</span>
+<span class="c-kw">int</span> linearSearch(<span class="c-kw">const int</span> a[], <span class="c-kw">int</span> n, <span class="c-kw">int</span> key) {   <span class="c-com">// line 1: start the function</span>
+    <span class="c-kw">for</span> (<span class="c-kw">int</span> i = <span class="c-num">0</span>; i &lt; n; ++i) {                 <span class="c-com">// line 2: i goes 0, 1, 2, ... n-1 (visit every slot)</span>
+        <span class="c-kw">if</span> (a[i] == key)                          <span class="c-com">// line 3: is this slot the one we want?</span>
+            <span class="c-kw">return</span> i;                            <span class="c-com">// line 4: yes! Give back its position right away</span>
+    }                                              <span class="c-com">// line 5: end of loop</span>
+    <span class="c-kw">return</span> <span class="c-num">-1</span>;                                   <span class="c-com">// line 6: we checked everything and found nothing</span>
+}                                                  <span class="c-com">// line 7: end of function</span></pre>
+
+  <h3>Plain-English Bullets</h3>
+  <ul>
+    <li>Start from index 0.</li>
+    <li>Compare each element with the key.</li>
+    <li>Return the index immediately when found.</li>
+    <li>Return -1 if no element matches (the standard signal for "not found").</li>
+  </ul>
+
+  <h3>Complexity</h3>
+  <table>
+    <tr><th>Case</th><th>When it happens</th><th>Comparisons</th><th>Time</th></tr>
+    <tr><td>Best</td><td>Target is the first element</td><td>About 1</td><td class="big-o">O(1)</td></tr>
+    <tr><td>Average</td><td>Target tends to be around the middle</td><td>About n/2</td><td class="big-o">O(n)</td></tr>
+    <tr><td>Worst</td><td>Target is last, or missing entirely</td><td>Exactly n</td><td class="big-o">O(n)</td></tr>
+    <tr><td>Space</td><td>Only the loop variable i</td><td>-</td><td class="big-o">O(1)</td></tr>
+  </table>
+
+  <div class="analogy">
+    <strong>Why the average is n/2:</strong> If the item is equally likely to be anywhere, on average you check about half the lockers before finding it. Half of n is still a number that grows with n, so the average is still O(n).
+  </div>
+
+  <h3>When to Use Linear Search</h3>
+  <ul>
+    <li>The list is <strong>small</strong>, or you only search <strong>rarely</strong>.</li>
+    <li>The data is <strong>not sorted</strong>, and sorting it first is not worth the effort.</li>
+    <li>You need a simple and reliable method with no setup.</li>
+  </ul>
+</section>
+
+<!-- ============ BINARY SEARCH ============ -->
+<section class="chapter" id="binary">
+  <h2>3. Binary Search (Divide and Conquer)</h2>
+
+  <div class="eli12">
+    <strong>ELI12 Idea: The Number Guessing Game.</strong> I think of a number from 1 to 100. You guess 50. I say "higher." You guess 75. I say "lower." You guess 62. You keep cutting the range in half. You find the number in about 7 guesses, not 100. Binary search is exactly this trick. Each guess throws away half the remaining choices.
+  </div>
+
+  <div class="warn">
+    <strong>The most important rule: the list MUST be sorted.</strong> Binary search decides which half to throw away by comparing with the middle. If the list is messy, "smaller" and "larger" tell you nothing useful, and the answer can be wrong.
+  </div>
+
+  <h3>The Core Idea</h3>
+  <p>At each step, compare the target with the middle value:</p>
+  <ul>
+    <li><strong>Equal</strong>: success.</li>
+    <li><strong>Target is smaller</strong>: continue in the left half.</li>
+    <li><strong>Target is larger</strong>: continue in the right half.</li>
+  </ul>
+
+  <h3>The Sorted Example from the Chapter</h3>
+  <div class="arr">
+    <div class="cell"><div class="val">2</div><div class="idx">0</div></div>
+    <div class="cell"><div class="val">5</div><div class="idx">1</div></div>
+    <div class="cell"><div class="val">7</div><div class="idx">2</div></div>
+    <div class="cell"><div class="val">9</div><div class="idx">3</div></div>
+    <div class="cell"><div class="val">14</div><div class="idx">4</div></div>
+    <div class="cell"><div class="val">21</div><div class="idx">5</div></div>
+    <div class="cell"><div class="val">30</div><div class="idx">6</div></div>
+  </div>
+  <p>Target = 21. The chapter says: the middle is 9, so 21 is bigger, so throw away the left half. Then the middle is 21, found. Only 2 comparisons for 7 elements.</p>
+
+  <h3>The Three Pointers: left, mid, right</h3>
+  <div class="grid2">
+    <div class="card"><h4>left</h4><p>Index of the first candidate still in play.</p></div>
+    <div class="card"><h4>right</h4><p>Index of the last candidate still in play.</p></div>
+    <div class="card" style="grid-column: span 2"><h4>mid</h4><p>mid = left + (right - left) / 2. This is the element we compare with.<br>After each comparison, either right = mid - 1 or left = mid + 1.</p></div>
+  </div>
+  <div class="analogy">
+    <strong>Why write mid as left + (right - left) / 2 instead of (left + right) / 2?</strong> Both give the same answer for small numbers. But with very large indexes, adding left and right can be bigger than the largest number the computer can store (this is called overflow). The subtraction version is always safe.
+  </div>
+
+  <h3>Step-by-Step Trace: Target = 21 (sorted list above)</h3>
+  <div class="table-wrap">
+  <table>
+    <tr><th>Step</th><th>left</th><th>right</th><th>mid = left + (right-left)/2</th><th>a[mid]</th><th>Decision</th></tr>
+    <tr><td>1</td><td>0</td><td>6</td><td>0 + 6/2 = 3</td><td>9</td><td>21 is larger than 9, so left = mid + 1 = 4</td></tr>
+    <tr><td>2</td><td>4</td><td>6</td><td>4 + 2/2 = 5</td><td>21</td><td><strong>Match! Found at index 5</strong></td></tr>
+  </table>
+  </div>
+
+  <h3>Second Trace: Target = 4 (NOT in the list, to show "not found")</h3>
+  <div class="table-wrap">
+  <table>
+    <tr><th>Step</th><th>left</th><th>right</th><th>mid</th><th>a[mid]</th><th>Decision</th></tr>
+    <tr><td>1</td><td>0</td><td>6</td><td>3</td><td>9</td><td>4 is smaller, so right = mid - 1 = 2</td></tr>
+    <tr><td>2</td><td>0</td><td>2</td><td>1</td><td>5</td><td>4 is smaller, so right = mid - 1 = 0</td></tr>
+    <tr><td>3</td><td>0</td><td>0</td><td>0</td><td>2</td><td>4 is larger, so left = mid + 1 = 1</td></tr>
+    <tr><td>4</td><td>1</td><td>0</td><td>-</td><td>-</td><td>left is greater than right, so stop. Return -1 (not found)</td></tr>
+  </table>
+  </div>
+
+  <h3>The C++ Code, Line by Line</h3>
+<pre><span class="c-com">// Iterative binary search. The array a[] MUST be sorted in increasing order.</span>
+<span class="c-kw">int</span> binarySearch(<span class="c-kw">const int</span> a[], <span class="c-kw">int</span> n, <span class="c-kw">int</span> key) {  <span class="c-com">// line 1: start the function</span>
+    <span class="c-kw">int</span> left = <span class="c-num">0</span>, right = n - <span class="c-num">1</span>;                  <span class="c-com">// line 2: the range starts as the whole array</span>
+    <span class="c-kw">while</span> (left &lt;= right) {                         <span class="c-com">// line 3: keep going while the range is not empty</span>
+        <span class="c-kw">int</span> mid = left + (right - left) / <span class="c-num">2</span>;     <span class="c-com">// line 4: find the middle (safe formula)</span>
+        <span class="c-kw">if</span> (a[mid] == key) <span class="c-kw">return</span> mid;           <span class="c-com">// line 5: found it! return its index</span>
+        <span class="c-kw">if</span> (key &lt; a[mid]) right = mid - <span class="c-num">1</span>;     <span class="c-com">// line 6: key is smaller, throw away the right half</span>
+        <span class="c-kw">else</span> left = mid + <span class="c-num">1</span>;                  <span class="c-com">// line 7: key is larger, throw away the left half</span>
+    }                                              <span class="c-com">// line 8: end of while loop</span>
+    <span class="c-kw">return</span> <span class="c-num">-1</span>;                                   <span class="c-com">// line 9: range became empty, key is not in the array</span>
+}                                                  <span class="c-com">// line 10: end of function</span></pre>
+
+  <h3>Why Is Binary Search O(log n)?</h3>
+  <p>Each comparison removes about half of the remaining candidates. After k halvings, the remaining size is roughly n / 2<sup>k</sup>. We stop when n / 2<sup>k</sup> is at most 1, which means k is about log<sub>2</sub> n.</p>
+  <table>
+    <tr><th>n (number of items)</th><th>Maximum comparisons</th></tr>
+    <tr><td>8</td><td>4</td></tr>
+    <tr><td>16</td><td>5</td></tr>
+    <tr><td>32</td><td>6</td></tr>
+    <tr><td>1,024</td><td>11</td></tr>
+    <tr><td>1,048,576</td><td>21</td></tr>
+  </table>
+  <div class="eli12"><strong>Wow moment:</strong> A million items need only about 21 comparisons. Linear search might need a million.</div>
+
+  <h3>Complexity</h3>
+  <table>
+    <tr><th>Case</th><th>When it happens</th><th>Time</th></tr>
+    <tr><td>Best</td><td>Target is the very first middle we check</td><td class="big-o">O(1)</td></tr>
+    <tr><td>Average</td><td>Typical search</td><td class="big-o">O(log n)</td></tr>
+    <tr><td>Worst</td><td>Target is missing, or found at the last halving</td><td class="big-o">O(log n)</td></tr>
+    <tr><td>Space (iterative)</td><td>Only left, right, mid</td><td class="big-o">O(1)</td></tr>
+  </table>
+
+  <h3>Linear vs. Binary Search</h3>
+  <div class="table-wrap">
+  <table>
+    <tr><th>Criterion</th><th>Linear Search</th><th>Binary Search</th></tr>
+    <tr><td>Data order</td><td>Unsorted or sorted</td><td>Must be sorted</td></tr>
+    <tr><td>Worst-case time</td><td class="big-o">O(n)</td><td class="big-o">O(log n)</td></tr>
+    <tr><td>Setup cost</td><td>None</td><td>May require sorting first</td></tr>
+    <tr><td>Access pattern</td><td>Sequential</td><td>Needs efficient random (index) access</td></tr>
+    <tr><td>Best use</td><td>Small or infrequent searches</td><td>Large, repeated searches on sorted data</td></tr>
+  </table>
+  </div>
+</section>
+
+<!-- ============ WHAT IS SORTING ============ -->
+<section class="chapter" id="sorting">
+  <h2>4. What is Sorting?</h2>
+  <p><strong>Sorting</strong> means rearranging elements into increasing (or decreasing) order. Examples: ranking test scores, ordering names alphabetically, or preparing data so binary search can be used.</p>
+
+  <div class="analogy">
+    <strong>Analogy:</strong> Your class lines up by height from shortest to tallest for a photo. Sorting is that line-up process for numbers or names inside a computer.
+  </div>
+
+  <h3>Why Do We Sort?</h3>
+  <ul>
+    <li>To make <strong>searching faster</strong> (binary search needs it).</li>
+    <li>To <strong>rank</strong> things (highest score first).</li>
+    <li>To <strong>present</strong> data neatly (alphabetical contact lists).</li>
+  </ul>
+
+  <h3>Three Simple Sorting Algorithms</h3>
+  <ul>
+    <li><strong>Insertion sort</strong>: grow a sorted section, inserting each new item into its correct spot.</li>
+    <li><strong>Selection sort</strong>: repeatedly select the smallest remaining item and place it next.</li>
+    <li><strong>Bubble sort</strong>: repeatedly compare neighbors and swap them when they are out of order.</li>
+  </ul>
+  <p>All three are <strong>simple</strong> and <strong>in-place</strong> (they use only a tiny amount of extra memory). All three have a worst-case time of <span class="big-o">O(n&sup2;)</span>, so they are best for small inputs or for learning.</p>
+
+  <h3>Internal vs. External Sorting</h3>
+  <ul>
+    <li><strong>Internal sorting</strong>: the whole data set fits in the computer's main memory (RAM). Everything in this chapter is internal sorting.</li>
+    <li><strong>External sorting</strong>: the data is too big for memory and lives on disk. The algorithm reads and writes chunks. (This chapter does not go deep into it, but it is good to know the name.)</li>
+  </ul>
+
+  <h3>Stable vs. Unstable (Briefly)</h3>
+  <p>A sort is <strong>stable</strong> if items with equal keys keep their original relative order. Example: two students both have score 80. If Abebe was before Sara in the input, a stable sort keeps Abebe before Sara. The chapter notes that insertion sort is stable when implemented with shifts. Selection sort, as written here, is not stable, because its long-distance swap can move an equal item past another.</p>
+</section>
+
+<!-- ============ BUBBLE SORT ============ -->
+<section class="chapter" id="bubble">
+  <h2>5. Bubble Sort (The Sinking or Bubbling Sort)</h2>
+
+  <div class="eli12">
+    <strong>ELI12 Idea:</strong> Picture air bubbles rising in water, or heavy stones sinking. In bubble sort, you walk along the line comparing each pair of neighbors. If the left one is bigger, you swap them. After one full walk, the biggest value has been pushed to the end, like a bubble reaching the top. Then you walk again for the next biggest.
+  </div>
+
+  <h3>The Core Idea</h3>
+  <p>Compare adjacent elements and swap when they are out of order. The chapter's trace on [7, 4, 5, 2] shows the big value moving toward the end:</p>
+  <div class="table-wrap">
+  <table>
+    <tr><th>Comparison</th><th>Pair checked</th><th>Action</th><th>Array now</th></tr>
+    <tr><td>1</td><td>7 and 4</td><td>7 is bigger, so swap</td><td>[4, 7, 5, 2]</td></tr>
+    <tr><td>2</td><td>7 and 5</td><td>7 is bigger, so swap</td><td>[4, 5, 7, 2]</td></tr>
+    <tr><td>3</td><td>7 and 2</td><td>7 is bigger, so swap</td><td>[4, 5, 2, 7]</td></tr>
+  </table>
+  </div>
+  <p>After one pass, the largest value (7) has bubbled to the end.</p>
+
+  <h3>Bubble Sort Walkthrough from the Chapter (Example: [7, 4, 5, 2])</h3>
+  <div class="table-wrap">
+  <table>
+    <tr><th>Stage</th><th>Array after the pass</th><th>Meaning</th></tr>
+    <tr><td>Start</td><td>[7, 4, 5, 2]</td><td>Unsorted</td></tr>
+    <tr><td>After pass 1</td><td>[4, 5, 2, 7]</td><td>7 is in its final position</td></tr>
+    <tr><td>After pass 2</td><td>[4, 2, 5, 7]</td><td>5 is in its final position</td></tr>
+    <tr><td>After pass 3</td><td>[2, 4, 5, 7]</td><td>Sorted</td></tr>
+  </table>
+  </div>
+
+  <div class="warn">
+    <strong>Note on the two versions:</strong> The chapter's trace above bubbles big values to the RIGHT. The C++ code below walks from the RIGHT end toward the left, so it bubbles small values to the LEFT. Both are valid bubble sorts. Here is the code version traced on the same input:
+  </div>
+
+  <div class="table-wrap">
+  <table>
+    <tr><th>Outer pass i</th><th>Inner j (compare a[j] and a[j-1])</th><th>Swap?</th><th>Array after the pass</th></tr>
+    <tr><td>i = 0</td><td>j = 3: 2 and 5, 2 is smaller</td><td>Yes</td><td>[7, 4, 2, 5]</td></tr>
+    <tr><td>i = 0</td><td>j = 2: 2 and 4, 2 is smaller</td><td>Yes</td><td>[7, 2, 4, 5]</td></tr>
+    <tr><td>i = 0</td><td>j = 1: 2 and 7, 2 is smaller</td><td>Yes</td><td><strong>[2, 7, 4, 5]</strong> (smallest is now at front)</td></tr>
+    <tr><td>i = 1</td><td>j = 3: 5 and 4, not out of order</td><td>No</td><td>[2, 7, 4, 5]</td></tr>
+    <tr><td>i = 1</td><td>j = 2: 4 and 7, 4 is smaller</td><td>Yes</td><td><strong>[2, 4, 7, 5]</strong></td></tr>
+    <tr><td>i = 2</td><td>j = 3: 5 and 7, 5 is smaller</td><td>Yes</td><td><strong>[2, 4, 5, 7]</strong> Sorted</td></tr>
+  </table>
+  </div>
+
+  <h3>The C++ Code, Line by Line</h3>
+<pre><span class="c-com">// Sorts a[0..n-1] into increasing order by repeatedly swapping neighbors.</span>
+<span class="c-kw">void</span> bubbleSort(<span class="c-kw">int</span> a[], <span class="c-kw">int</span> n) {                <span class="c-com">// line 1: start the function</span>
+    <span class="c-kw">for</span> (<span class="c-kw">int</span> i = <span class="c-num">0</span>; i &lt; n - <span class="c-num">1</span>; ++i) {             <span class="c-com">// line 2: n-1 passes are enough</span>
+        <span class="c-kw">for</span> (<span class="c-kw">int</span> j = n - <span class="c-num">1</span>; j &gt; i; --j) {        <span class="c-com">// line 3: walk from the right end down to position i+1</span>
+            <span class="c-kw">if</span> (a[j] &lt; a[j - <span class="c-num">1</span>]) {                  <span class="c-com">// line 4: is the right item smaller than its left neighbor?</span>
+                std::swap(a[j], a[j - <span class="c-num">1</span>]);      <span class="c-com">// line 5: if yes, swap them (the small one moves left)</span>
+            }                                          <span class="c-com">// line 6: end of if</span>
+        }                                              <span class="c-com">// line 7: end of inner loop</span>
+    }                                                  <span class="c-com">// line 8: end of outer loop</span>
+}                                                      <span class="c-com">// line 9: end of function</span></pre>
+
+  <h3>Optimization: The Swapped Flag</h3>
+  <p>If a whole pass makes <strong>no swaps</strong>, the array is already sorted, so we can stop early. This is how bubble sort reaches O(n) in its best case.</p>
+<pre><span class="c-kw">void</span> bubbleSortOptimized(<span class="c-kw">int</span> a[], <span class="c-kw">int</span> n) {
+    <span class="c-kw">for</span> (<span class="c-kw">int</span> i = <span class="c-num">0</span>; i &lt; n - <span class="c-num">1</span>; ++i) {
+        <span class="c-kw">bool</span> swapped = <span class="c-kw">false</span>;              <span class="c-com">// assume no swaps yet in this pass</span>
+        <span class="c-kw">for</span> (<span class="c-kw">int</span> j = n - <span class="c-num">1</span>; j &gt; i; --j) {
+            <span class="c-kw">if</span> (a[j] &lt; a[j - <span class="c-num">1</span>]) {
+                std::swap(a[j], a[j - <span class="c-num">1</span>]);
+                swapped = <span class="c-kw">true</span>;           <span class="c-com">// we did a swap, so keep going</span>
+            }
+        }
+        <span class="c-kw">if</span> (!swapped) <span class="c-kw">break</span>;              <span class="c-com">// no swaps means already sorted: stop early</span>
+    }
+}</pre>
+
+  <h3>Complexity</h3>
+  <table>
+    <tr><th>Measure</th><th>Result</th><th>Explanation</th></tr>
+    <tr><td>Comparisons</td><td class="big-o">(n-1) + (n-2) + ... + 1 = n(n-1)/2 = O(n&sup2;)</td><td>Every pass checks neighbors, shrinking by one each time.</td></tr>
+    <tr><td>Swaps (worst)</td><td class="big-o">About n(n-1)/2 = O(n&sup2;)</td><td>A reversed list needs a swap for almost every comparison.</td></tr>
+    <tr><td>Best time (plain version)</td><td class="big-o">O(n&sup2;)</td><td>Even a sorted list is fully scanned without a flag.</td></tr>
+    <tr><td>Best time (with swapped flag)</td><td class="big-o">O(n)</td><td>One pass with no swaps, then stop.</td></tr>
+    <tr><td>Worst time</td><td class="big-o">O(n&sup2;)</td><td>Reverse-sorted input.</td></tr>
+    <tr><td>Space</td><td class="big-o">O(1)</td><td>Only one temporary variable for the swap.</td></tr>
+  </table>
+</section>
+
+<!-- ============ SELECTION SORT ============ -->
+<section class="chapter" id="selection">
+  <h2>6. Selection Sort</h2>
+
+  <div class="eli12">
+    <strong>ELI12 Idea: Picking the Shortest Kid.</strong> The teacher lines up 5 kids by height. First, you look at all 5 and find the shortest one. You walk that kid to the front of the line. Then you look at the remaining 4 kids, find the shortest, and put that kid second. Repeat until everyone is placed. Each round, you "select" the smallest one left and put it in its spot.
+  </div>
+
+  <h3>The Core Idea</h3>
+  <p>Find the smallest remaining element and place it in the next position. It swaps the minimum with the first unsorted element.</p>
+
+  <h3>Walkthrough from the Chapter (Example: [29, 10, 14, 37, 13])</h3>
+  <div class="arr">
+    <div class="cell"><div class="val">29</div><div class="idx">0</div></div>
+    <div class="cell"><div class="val">10</div><div class="idx">1</div></div>
+    <div class="cell"><div class="val">14</div><div class="idx">2</div></div>
+    <div class="cell"><div class="val">37</div><div class="idx">3</div></div>
+    <div class="cell"><div class="val">13</div><div class="idx">4</div></div>
+  </div>
+  <div class="table-wrap">
+  <table>
+    <tr><th>Pass</th><th>Unsorted region</th><th>Smallest found</th><th>Swap</th><th>Array after pass</th></tr>
+    <tr><td>Start</td><td>all 5</td><td>-</td><td>-</td><td>[29, 10, 14, 37, 13]</td></tr>
+    <tr><td>Pass 1</td><td>[29, 10, 14, 37, 13]</td><td>10 at index 1</td><td>Swap 10 with 29</td><td>[10, 29, 14, 37, 13]</td></tr>
+    <tr><td>Pass 2</td><td>[29, 14, 37, 13]</td><td>13 at index 4</td><td>Swap 13 with 29</td><td>[10, 13, 14, 37, 29]</td></tr>
+    <tr><td>Pass 3</td><td>[14, 37, 29]</td><td>14 at index 2</td><td>No change (already in place)</td><td>[10, 13, 14, 37, 29]</td></tr>
+    <tr><td>Pass 4</td><td>[37, 29]</td><td>29 at index 4</td><td>Swap 29 with 37</td><td><strong>[10, 13, 14, 29, 37]</strong> Sorted</td></tr>
+  </table>
+  </div>
+  <p>Note: the chapter shows the array after each pass. Pass 3 changes nothing because 14 was already the smallest in its spot.</p>
+
+  <h3>The C++ Code, Line by Line</h3>
+<pre><span class="c-com">// Sorts a[0..n-1] into increasing order by selecting the minimum each time.</span>
+<span class="c-kw">void</span> selectionSort(<span class="c-kw">int</span> a[], <span class="c-kw">int</span> n) {               <span class="c-com">// line 1: start the function</span>
+    <span class="c-kw">for</span> (<span class="c-kw">int</span> i = <span class="c-num">0</span>; i &lt; n - <span class="c-num">1</span>; ++i) {             <span class="c-com">// line 2: one pass per position (last one is automatic)</span>
+        <span class="c-kw">int</span> minIndex = i;                        <span class="c-com">// line 3: assume the first unsorted item is the smallest</span>
+        <span class="c-kw">for</span> (<span class="c-kw">int</span> j = i + <span class="c-num">1</span>; j &lt; n; ++j) {          <span class="c-com">// line 4: scan the rest of the unsorted region</span>
+            <span class="c-kw">if</span> (a[j] &lt; a[minIndex])               <span class="c-com">// line 5: found something smaller?</span>
+                minIndex = j;                      <span class="c-com">// line 6: remember its position</span>
+        }                                          <span class="c-com">// line 7: end of inner loop</span>
+        std::swap(a[i], a[minIndex]);              <span class="c-com">// line 8: put the minimum at position i</span>
+    }                                              <span class="c-com">// line 9: end of outer loop</span>
+}                                                  <span class="c-com">// line 10: end of function</span></pre>
+  <ul>
+    <li>Each pass fixes one final position.</li>
+    <li>The inner loop always scans the unsorted region.</li>
+    <li>Only one swap is needed per outer pass.</li>
+  </ul>
+
+  <h3>Comparison Count</h3>
+  <p>For n items, the inner loop runs (n-1) times in the first pass, (n-2) in the second, and so on down to 1:</p>
+  <p class="big-o">(n-1) + (n-2) + ... + 1 = n(n-1)/2 = O(n&sup2;)</p>
+  <div class="eli12"><strong>Practice tie-in:</strong> For n = 10, selection sort makes 10 x 9 / 2 = 45 comparisons, no matter what the input order is.</div>
+
+  <h3>Complexity</h3>
+  <table>
+    <tr><th>Measure</th><th>Result</th></tr>
+    <tr><td>Best, average, worst time</td><td class="big-o">O(n&sup2;) in all cases</td></tr>
+    <tr><td>Comparisons</td><td class="big-o">n(n-1)/2 always</td></tr>
+    <tr><td>Swaps</td><td class="big-o">At most n-1 = O(n)</td></tr>
+    <tr><td>Space</td><td class="big-o">O(1), in place</td></tr>
+    <tr><td>Main strength</td><td>Few swaps, which helps when moving items is expensive</td></tr>
+  </table>
+  <div class="analogy"><strong>Why always O(n&sup2;)?</strong> Even if the list is already sorted, selection sort still searches the entire unsorted region every pass to confirm that the minimum is in the right place. It does not get a shortcut.</div>
+</section>
+
+<!-- ============ INSERTION SORT ============ -->
+<section class="chapter" id="insertion">
+  <h2>7. Insertion Sort</h2>
+
+  <div class="eli12">
+    <strong>ELI12 Idea: Sorting Your Trading Cards in Your Hand.</strong> You hold some cards already in order in one hand. A new card comes. You slide cards aside to make space for it, then slip the new card into the correct gap. Your hand stays sorted the whole time. That is insertion sort.
+  </div>
+
+  <h3>The Core Idea</h3>
+  <p>Grow a sorted prefix (the front part of the list) and insert each new item into the correct location. The chapter example: the sorted prefix is [3, 7, 9], and the next item is 5.</p>
+  <div class="arr">
+    <div class="cell sorted"><div class="val">3</div><div class="idx">0</div></div>
+    <div class="cell sorted"><div class="val">7</div><div class="idx">1</div></div>
+    <div class="cell sorted"><div class="val">9</div><div class="idx">2</div></div>
+    <div class="cell cmp"><div class="val">5</div><div class="idx">3</div></div>
+    <div class="cell"><div class="val">8</div><div class="idx">4</div></div>
+    <div class="cell"><div class="val">2</div><div class="idx">5</div></div>
+  </div>
+  <p>Take 5, shift 9 and 7 one step to the right, then insert 5 between 3 and 7. Result: [3, 5, 7, 9, 8, 2] for the first part.</p>
+
+  <div class="legend">
+    <span><span class="sw" style="background:#2c2442;border:1px solid #b794f4"></span>sorted prefix</span>
+    <span><span class="sw" style="background:#3a2e1a;border:1px solid #f6ad55"></span>item being inserted</span>
+  </div>
+
+  <h3>Walkthrough from the Chapter (Example: [7, 4, 5, 2])</h3>
+  <div class="table-wrap">
+  <table>
+    <tr><th>Step</th><th>Item to insert</th><th>What happens</th><th>Array after</th></tr>
+    <tr><td>Start</td><td>-</td><td>First item 7 is a sorted prefix of length 1</td><td>[7, 4, 5, 2]</td></tr>
+    <tr><td>Insert 4</td><td>4</td><td>7 is larger, shift 7 right, put 4 in front</td><td>[4, 7, 5, 2]</td></tr>
+    <tr><td>Insert 5</td><td>5</td><td>7 is larger, shift 7 right. 4 is smaller, stop. Put 5 after 4</td><td>[4, 5, 7, 2]</td></tr>
+    <tr><td>Insert 2</td><td>2</td><td>Shift 7, 5, 4 right. Put 2 at the front</td><td><strong>[2, 4, 5, 7]</strong> Sorted</td></tr>
+  </table>
+  </div>
+
+  <h3>The C++ Code, Line by Line</h3>
+<pre><span class="c-com">// Sorts a[0..n-1] in place by inserting each item into the sorted part before it.</span>
+<span class="c-kw">void</span> insertionSort(<span class="c-kw">int</span> a[], <span class="c-kw">int</span> n) {          <span class="c-com">// line 1: start the function</span>
+    <span class="c-kw">for</span> (<span class="c-kw">int</span> i = <span class="c-num">1</span>; i &lt; n; ++i) {             <span class="c-com">// line 2: outer loop picks the next item (starts at index 1)</span>
+        <span class="c-kw">int</span> key = a[i];                        <span class="c-com">// line 3: save the item we want to insert</span>
+        <span class="c-kw">int</span> j = i - <span class="c-num">1</span>;                         <span class="c-com">// line 4: j points at the last sorted item</span>
+        <span class="c-kw">while</span> (j &gt;= <span class="c-num">0</span> &amp;&amp; a[j] &gt; key) {          <span class="c-com">// line 5: while sorted items are bigger than key...</span>
+            a[j + <span class="c-num">1</span>] = a[j];                    <span class="c-com">// line 6: shift that bigger item one step right</span>
+            --j;                                   <span class="c-com">// line 7: move left to check the next sorted item</span>
+        }                                          <span class="c-com">// line 8: end of while (we found the gap)</span>
+        a[j + <span class="c-num">1</span>] = key;                         <span class="c-com">// line 9: drop the key into the open gap</span>
+    }                                              <span class="c-com">// line 10: end of outer loop</span>
+}                                                  <span class="c-com">// line 11: end of function</span></pre>
+  <ul>
+    <li>The outer loop selects the next item.</li>
+    <li>The inner loop shifts larger elements right.</li>
+    <li>The key is inserted into the open position.</li>
+    <li>No second array is required.</li>
+  </ul>
+
+  <h3>Pass-by-Pass Trace of insertionSort on [9, 4, 7, 2, 6]</h3>
+  <div class="table-wrap">
+  <table>
+    <tr><th>Pass (i)</th><th>key</th><th>Shifts made</th><th>Array after pass</th></tr>
+    <tr><td>Start</td><td>-</td><td>-</td><td>[9, 4, 7, 2, 6]</td></tr>
+    <tr><td>i = 1</td><td>4</td><td>9 shifts right</td><td>[4, 9, 7, 2, 6]</td></tr>
+    <tr><td>i = 2</td><td>7</td><td>9 shifts right, 4 stays</td><td>[4, 7, 9, 2, 6]</td></tr>
+    <tr><td>i = 3</td><td>2</td><td>9, 7, 4 all shift right</td><td>[2, 4, 7, 9, 6]</td></tr>
+    <tr><td>i = 4</td><td>6</td><td>9, 7 shift right, 4 stays</td><td><strong>[2, 4, 6, 7, 9]</strong> Sorted</td></tr>
+  </table>
+  </div>
+
+  <h3>Complexity</h3>
+  <div class="table-wrap">
+  <table>
+    <tr><th>Case</th><th>When it happens</th><th>Work</th><th>Time</th></tr>
+    <tr><td>Best</td><td>Already sorted input</td><td>Only 1 comparison per pass, no shifts</td><td class="big-o">O(n)</td></tr>
+    <tr><td>Average</td><td>Random order, elements need several shifts</td><td>About n&sup2;/4 shifts</td><td class="big-o">O(n&sup2;)</td></tr>
+    <tr><td>Worst</td><td>Reverse-sorted input</td><td>About n(n-1)/2 comparisons and shifts</td><td class="big-o">O(n&sup2;)</td></tr>
+    <tr><td>Space</td><td>Only key and j</td><td>-</td><td class="big-o">O(1)</td></tr>
+  </table>
+  </div>
+  <p>Insertion sort is <strong>stable</strong> when implemented with shifts, as shown above, because equal items are never shifted past each other (the loop stops at a[j] &gt; key, not a[j] &gt;= key). It is also the fastest of the three on small or nearly sorted lists.</p>
+</section>
+
+<!-- ============ COMPARISON MATRIX ============ -->
+<section class="chapter" id="compare">
+  <h2>8. Algorithm Comparison Matrix</h2>
+
+  <h3>Search Comparison</h3>
+  <div class="table-wrap">
+  <table>
+    <tr><th>Algorithm</th><th>Best</th><th>Average</th><th>Worst</th><th>Space</th><th>Needs sorted data?</th></tr>
+    <tr><td>Linear Search</td><td class="big-o">O(1)</td><td class="big-o">O(n)</td><td class="big-o">O(n)</td><td class="big-o">O(1)</td><td>No</td></tr>
+    <tr><td>Binary Search</td><td class="big-o">O(1)</td><td class="big-o">O(log n)</td><td class="big-o">O(log n)</td><td class="big-o">O(1) iterative</td><td>Yes</td></tr>
+  </table>
+  </div>
+
+  <h3>Sort Comparison</h3>
+  <div class="table-wrap">
+  <table>
+    <tr><th>Algorithm</th><th>Best</th><th>Average</th><th>Worst</th><th>Extra Space</th><th>Stable?</th><th>Main Strength</th></tr>
+    <tr><td>Insertion Sort</td><td class="big-o">O(n)</td><td class="big-o">O(n&sup2;)</td><td class="big-o">O(n&sup2;)</td><td class="big-o">O(1)</td><td>Yes (with shifts)</td><td>Good for small or nearly sorted data</td></tr>
+    <tr><td>Selection Sort</td><td class="big-o">O(n&sup2;)</td><td class="big-o">O(n&sup2;)</td><td class="big-o">O(n&sup2;)</td><td class="big-o">O(1)</td><td>No (standard form)</td><td>Few swaps (at most n-1)</td></tr>
+    <tr><td>Bubble Sort</td><td class="big-o">O(n) with swapped flag</td><td class="big-o">O(n&sup2;)</td><td class="big-o">O(n&sup2;)</td><td class="big-o">O(1)</td><td>Yes (swap only when strictly less)</td><td>Very simple, good for learning</td></tr>
+  </table>
+  </div>
+  <p>The chapter's comparison of the three simple sorts: all are in-place, and they differ in comparisons and data movement. Note on stability: the chapter does not explicitly state the stability of each sort, so the stability column above is an explanation based on the code shown.</p>
+
+  <div class="eli12">
+    <strong>Quick rule:</strong> Use <em>binary search</em> for big sorted lists you search many times. Use <em>linear search</em> for small or unsorted lists. Use <em>insertion sort</em> for small or almost-sorted lists. Avoid <em>selection</em> and <em>bubble</em> sort for large lists in real programs.
+  </div>
+</section>
+
+<!-- ============ LAB AND PRACTICE ============ -->
+<section class="chapter" id="lab">
+  <h2>9. Lab Activities and Practice Questions</h2>
+
+  <h3>Laboratory Activities (Weeks 3 to 4)</h3>
+  <div class="grid2">
+    <div class="card">
+      <h4>Sorting Lab</h4>
+      <p>Implement insertion, selection, and bubble sort in C++.</p>
+      <p>For each algorithm:</p>
+      <ul>
+        <li>Print the array after every pass.</li>
+        <li>Count comparisons.</li>
+        <li>Count swaps or moves.</li>
+        <li>Test random, sorted, and reverse-sorted input.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h4>Searching Lab</h4>
+      <p>Implement linear and binary search in C++.</p>
+      <p>For each search:</p>
+      <ul>
+        <li>Report the returned index.</li>
+        <li>Count comparisons.</li>
+        <li>Test both present and absent keys.</li>
+        <li>Compare performance as n increases.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="analogy"><strong>ELI12 tip for the lab:</strong> Counting comparisons is like keeping a tally with pencil marks each time you look at a card. The tally tells you how hard the algorithm worked.</div>
+
+  <h3>Practice Questions Explained</h3>
+
+  <details>
+    <summary>1. Sort [9, 4, 6, 12, 8, 3, 5, 1] using bubble sort. Show the steps.</summary>
+    <p>Use the forward-bubbling method from the chapter: in each pass, walk left to right and swap any pair that is out of order. After pass 1 the largest (12) reaches the end. Keep writing the array after every pass until no swaps remain. Remember that a list of 8 items needs at most 7 passes.</p>
+    <p>Try this on paper first. The chapter says: use tracing first, then verify with code.</p>
+  </details>
+
+  <details>
+    <summary>2. Trace linear search for key 17 in [8, 3, 17, 5, 11]. How many comparisons?</summary>
+    <p>Compare 8 (no), 3 (no), 17 (yes, found at index 2). Answer: <strong>3 comparisons</strong>, returns index 2.</p>
+  </details>
+
+  <details>
+    <summary>3. Trace binary search for key 25 in [2, 5, 9, 13, 18, 25, 31, 40].</summary>
+    <table>
+      <tr><th>Step</th><th>left</th><th>right</th><th>mid</th><th>a[mid]</th><th>Decision</th></tr>
+      <tr><td>1</td><td>0</td><td>7</td><td>3</td><td>13</td><td>25 is larger, left = 4</td></tr>
+      <tr><td>2</td><td>4</td><td>7</td><td>5</td><td>25</td><td>Found at index 5</td></tr>
+    </table>
+    <p>Answer: found at index 5 after <strong>2 comparisons</strong>.</p>
+  </details>
+
+  <details>
+    <summary>4. Show the array after every pass of insertion sort for [9, 4, 7, 2, 6].</summary>
+    <p>Answer: [4, 9, 7, 2, 6], then [4, 7, 9, 2, 6], then [2, 4, 7, 9, 6], then [2, 4, 6, 7, 9]. (The same trace is shown in section 7.)</p>
+  </details>
+
+  <details>
+    <summary>5. How many comparisons does selection sort perform for n = 10?</summary>
+    <p>Formula: n(n-1)/2 = 10 x 9 / 2 = <strong>45 comparisons</strong>.</p>
+  </details>
+
+  <details>
+    <summary>6. Modify bubble sort to stop early when no swap occurs during a pass.</summary>
+    <p>Add a bool swapped flag. Set it to false at the start of each pass, set it to true when a swap happens, and break out of the outer loop if it is still false after a pass. The code is shown in section 5.</p>
+  </details>
+
+  <details>
+    <summary>7. Explain when sorting first and then using binary search is worthwhile.</summary>
+    <p>Sorting costs about O(n&sup2;) with these simple methods (or O(n log n) with better sorts). Binary search then costs O(log n) per lookup. It is worthwhile when you will search many times after one sort, because the sort cost is paid once and each later search is very cheap. If you only search once, linear search of O(n) is usually simpler and just as good.</p>
+  </details>
+</section>
+
+<!-- ============ BACKGROUND ANALYSIS FOR SORTING ============ -->
+<section class="chapter" id="counting">
+  <h2>Bonus: Why Are Sorts O(n&sup2;)? Counting the Work</h2>
+  <p>The second PDF teaches how to count operations. Here is the idea applied to a simple nested loop:</p>
+  <pre>for (i = 0; i &lt; n; i++)        <span class="c-com">// outer loop runs n times</span>
+    for (j = 0; j &lt; n; j++)    <span class="c-com">// inner loop runs n times for each outer step</span>
+        sum = sum + 1;        <span class="c-com">// one operation</span>
+
+<span class="c-com">// Total = n x n = n&sup2;  so the time is O(n&sup2;)</span></pre>
+  <p>Rules from the analysis material: each assignment, comparison, arithmetic operation, input/output, or return costs about 1 unit. Loops multiply their body cost by the number of iterations. For nested loops, work from the inside out. Example from that material: a function with one loop of n steps costs about 4n + 6 units, which is O(n), because only the highest-order term matters and constants are dropped.</p>
+  <div class="eli12"><strong>Why this matters for sorting:</strong> Selection sort has an outer loop of about n and an inner loop that shrinks from n-1 down to 1. Adding them gives n(n-1)/2, which is O(n&sup2;). The same counting trick explains every sort in this chapter.</div>
+</section>
+
+<!-- ============ SUMMARY ============ -->
+<section class="chapter" id="summary">
+  <h2>Chapter Summary: Keep These Ideas</h2>
+  <div class="grid2">
+    <div class="card"><h4>Search</h4>
+      <ul>
+        <li>Linear: O(n), works on unsorted data.</li>
+        <li>Binary: O(log n), requires sorted data.</li>
+      </ul>
+    </div>
+    <div class="card"><h4>Sort</h4>
+      <ul>
+        <li>Insertion, selection, and bubble sort are simple in-place algorithms.</li>
+        <li>Each one is O(n&sup2;) in the worst case, so they are for learning and small inputs.</li>
+      </ul>
+    </div>
+    <div class="card"><h4>Analyze</h4>
+      <ul>
+        <li>Do not just implement an algorithm. Count operations and understand how cost grows with n.</li>
+      </ul>
+    </div>
+    <div class="card"><h4>Next Topic</h4>
+      <ul>
+        <li>Linked Lists (chapter 3 of the course).</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="eli12">
+    <strong>Last ELI12 Check:</strong>
+    <ul>
+      <li>Searching finds things. Sorting arranges things.</li>
+      <li>Linear search checks one by one. Binary search cuts in half, but only on sorted lists.</li>
+      <li>Bubble sort pushes big or small values to the edge with neighbor swaps.</li>
+      <li>Selection sort picks the smallest and places it next.</li>
+      <li>Insertion sort slides cards over and drops each new card in its gap.</li>
+    </ul>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  Chapter 2 study guide: Simple Sorting and Searching Algorithms. Built from the American College of Technology DSA Chapter 2 notes and the DSA Chapter 1 and 2 analysis notes.
+</footer>
+
+</body>
+</html>
